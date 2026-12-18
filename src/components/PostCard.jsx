@@ -1,5 +1,12 @@
-function PostCard({ post, onLike }) {
-  console.log("Render PostCard:", post.id);
+import { useState } from "react";
+import UseAnimations from "react-useanimations";
+import thumbUp from "react-useanimations/lib/thumbUp";
+import thumbsDown from "react-useanimations/lib/thumbsDown";
+import messageCircle from "react-useanimations/lib/messageCircle";
+import CommentSection from "./CommentSection";
+
+function PostCard({ post, onReactPost, onAddComment, onReactComment }) {
+  const [showComments, setShowComments] = useState(false);
 
   return (
     <article className="post-card">
@@ -10,11 +17,56 @@ function PostCard({ post, onLike }) {
         </div>
         <span>{post.time}</span>
       </div>
+
       <p>{post.content}</p>
+
       <div className="post-actions">
-        <span>{post.likes} lượt thích</span>
-        <button onClick={() => onLike(post.id)}>Thích</button>
+        <div className="reaction-group">
+          <button
+            type="button"
+            className={`reaction-btn ${post.userReaction === "like" ? "active-like" : ""}`}
+            onClick={() => onReactPost(post.id, "like")}
+          >
+            <UseAnimations
+              animation={thumbUp}
+              size={20}
+              active={post.userReaction === "like"}
+            />
+            <span>Thích ({post.likes})</span>
+          </button>
+
+          <button
+            type="button"
+            className={`reaction-btn ${post.userReaction === "dislike" ? "active-dislike" : ""}`}
+            onClick={() => onReactPost(post.id, "dislike")}
+          >
+            <UseAnimations
+              animation={thumbsDown}
+              size={20}
+              active={post.userReaction === "dislike"}
+            />
+            <span>Không thích ({post.dislikes})</span>
+          </button>
+        </div>
+
+        <button
+          type="button"
+          className="reaction-btn"
+          onClick={() => setShowComments((prev) => !prev)}
+        >
+          <UseAnimations animation={messageCircle} size={20} />
+          <span>Bình luận ({post.comments.length})</span>
+        </button>
       </div>
+
+      {showComments && (
+        <CommentSection
+          postId={post.id}
+          comments={post.comments}
+          onAddComment={onAddComment}
+          onReactComment={onReactComment}
+        />
+      )}
     </article>
   );
 }
