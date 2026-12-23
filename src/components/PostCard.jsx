@@ -5,8 +5,13 @@ import thumbsDown from "react-useanimations/lib/thumbsDown";
 import messageCircle from "react-useanimations/lib/messageCircle";
 import CommentSection from "./CommentSection";
 
+const PREVIEW_LENGTH = 120;
+
 function PostCard({ post, onReactPost, onAddComment, onReactComment }) {
   const [showComments, setShowComments] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+
+  const isLongPost = post.content.length > PREVIEW_LENGTH;
 
   return (
     <article className="post-card">
@@ -18,7 +23,21 @@ function PostCard({ post, onReactPost, onAddComment, onReactComment }) {
         <span>{post.time}</span>
       </div>
 
-      <p>{post.content}</p>
+      <p className="post-content">
+        {expanded || !isLongPost
+          ? post.content
+          : `${post.content.slice(0, PREVIEW_LENGTH)}...`}
+      </p>
+
+      {isLongPost && (
+        <button
+          type="button"
+          className="expand-btn"
+          onClick={() => setExpanded((v) => !v)}
+        >
+          {expanded ? "Thu gọn" : "Xem thêm"}
+        </button>
+      )}
 
       <div className="post-actions">
         <div className="reaction-group">
