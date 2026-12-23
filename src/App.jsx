@@ -183,50 +183,52 @@ function App() {
   }, [posts.length]);
 
   return (
-    <>
-      <Header />
+    <div className="app-shell">
+      <Header
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        postCount={posts.length}
+        onResetSampleData={handleResetSampleData}
+      />
+
       <main className="page">
-        <div className="toolbar-actions">
-          <button
-            type="button"
-            className="primary-btn"
-            onClick={() => setShowForm((v) => !v)}
-          >
-            {showForm ? "Đóng biểu mẫu" : "Tạo bài viết"}
-          </button>
-          <button
-            type="button"
-            className="secondary-btn"
-            onClick={() => setShowFeed((prev) => !prev)}
-          >
-            {showFeed ? "Ẩn bảng tin" : "Hiện bảng tin"}
-          </button>
-          <button
-            type="button"
-            className="secondary-btn reset-btn"
-            onClick={handleResetSampleData}
-          >
-            Khôi phục dữ liệu mẫu
-          </button>
-        </div>
+        <section className="fb-composer-card" aria-label="Tạo bài viết nhanh">
+          <div className="fb-composer-top">
+            <div className="avatar-circle composer-avatar" aria-hidden="true">
+              B
+            </div>
+            <button
+              type="button"
+              className="fb-composer-trigger"
+              onClick={() => setShowForm((v) => !v)}
+            >
+              {showForm
+                ? "Đóng biểu mẫu đăng bài"
+                : "Bạn đang nghĩ gì thế? Chia sẻ với lớp học..."}
+            </button>
+          </div>
+          <div className="fb-composer-bottom">
+            <button
+              type="button"
+              className="fb-composer-subbtn primary-text"
+              onClick={() => setShowForm((v) => !v)}
+            >
+              {showForm ? "Đóng biểu mẫu" : "Tạo bài viết"}
+            </button>
+            <button
+              type="button"
+              className="fb-composer-subbtn"
+              onClick={() => setShowFeed((prev) => !prev)}
+            >
+              {showFeed ? "Ẩn bảng tin" : "Hiện bảng tin"}
+            </button>
+          </div>
+        </section>
 
         {showForm && <CreatePostForm onAddPost={handleAddPost} />}
 
-        <section className="filter-panel" aria-label="Bộ lọc và tìm kiếm">
+        <section className="filter-panel" aria-label="Bộ lọc bài viết">
           <div className="filter-controls">
-            <div className="search-field">
-              <label htmlFor="search-input" className="sr-only">
-                Tìm kiếm bài viết
-              </label>
-              <input
-                id="search-input"
-                type="search"
-                placeholder="Tìm theo nội dung hoặc tác giả..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-              />
-            </div>
-
             <div className="topic-select-wrap">
               <label htmlFor="topic-filter">Chủ đề:</label>
               <select
@@ -280,8 +282,9 @@ function App() {
           />
         )}
       </main>
+
       <Footer />
-    </>
+    </div>
   );
 }
 

@@ -19,22 +19,18 @@ function Footer() {
 
   return (
     <footer className="footer">
-      <p>© 2026 | Letters Social Mini</p>
-      <form onSubmit={handleFeedbackSubmit} style={{ marginTop: "10px" }}>
-        <input
-          ref={feedbackRef}
-          type="text"
-          placeholder="Góp ý nhanh cho lớp học..."
-          style={{
-            padding: "8px 10px",
-            borderRadius: "6px",
-            border: "1px solid #94a3b8",
-            marginRight: "8px",
-          }}
-        />
-        <button type="submit">Gửi góp ý</button>
-      </form>
-      {notice && <p style={{ fontSize: "13px", marginTop: "8px" }}>{notice}</p>}
+      <div className="footer-inner">
+        <p className="footer-copy">© 2026 Letters Social Mini · Lớp Ứng dụng Web</p>
+        <form onSubmit={handleFeedbackSubmit} className="footer-form">
+          <input
+            ref={feedbackRef}
+            type="text"
+            placeholder="Góp ý nhanh cho lớp học..."
+          />
+          <button type="submit">Gửi góp ý</button>
+        </form>
+        {notice && <p className="footer-notice">{notice}</p>}
+      </div>
     </footer>
   );
 }
