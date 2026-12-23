@@ -6,6 +6,7 @@ import Footer from "./components/Footer";
 import { initialPosts } from "./data/posts";
 
 const STORAGE_KEY = "letters_social_posts_v1";
+const TOPICS = ["Tất cả", "React", "JavaScript", "UI/UX", "Chia sẻ học tập"];
 
 function formatCurrentTime() {
   return new Date().toLocaleTimeString("vi-VN", {
@@ -21,13 +22,11 @@ function applyReaction(item, type) {
   let dislikes = item.dislikes;
 
   if (current === type) {
-    // Bấm lại cùng nút -> bỏ chọn
     if (type === "like") likes = Math.max(0, likes - 1);
     else dislikes = Math.max(0, dislikes - 1);
     return { ...item, likes, dislikes, userReaction: null };
   }
 
-  // Nếu đang chọn nút kia thì giảm bên cũ trước
   if (current === "like") likes = Math.max(0, likes - 1);
   if (current === "dislike") dislikes = Math.max(0, dislikes - 1);
 
@@ -51,6 +50,12 @@ function loadInitialPosts() {
 function App() {
   const [posts, setPosts] = useState(loadInitialPosts);
   const [showFeed, setShowFeed] = useState(true);
+  const [showForm, setShowForm] = useState(false);
+  const [selectedTopic, setSelectedTopic] = useState("Tất cả");
+
+  const filteredPosts = posts.filter(
+    (post) => selectedTopic === "Tất cả" || post.topic === selectedTopic
+  );
 
   function handleAddPost(newPostData) {
     const newPost = {
@@ -124,15 +129,35 @@ function App() {
     <>
       <Header />
       <main className="page">
-        <CreatePostForm onAddPost={handleAddPost} />
+        <div className="toolbar-actions">
+          <button type="button" onClick={() => setShowForm((v) => !v)}>
+            {showForm ? "Đóng biểu mẫu" : "Tạo bài viết"}
+          </button>
+          <button type="button" onClick={() => setShowFeed((prev) => !prev)}>
+            {showFeed ? "Ẩn bảng tin" : "Hiện bảng tin"}
+          </button>
+        </div>
 
-        <button onClick={() => setShowFeed((prev) => !prev)}>
-          {showFeed ? "Ẩn bảng tin" : "Hiện bảng tin"}
-        </button>
+        {showForm && <CreatePostForm onAddPost={handleAddPost} />}
+
+        <div className="filter-bar">
+          <label htmlFor="topic-filter">Chủ đề:</label>
+          <select
+            id="topic-filter"
+            value={selectedTopic}
+            onChange={(e) => setSelectedTopic(e.target.value)}
+          >
+            {TOPICS.map((topic) => (
+              <option key={topic} value={topic}>
+                {topic}
+              </option>
+            ))}
+          </select>
+        </div>
 
         {showFeed && (
           <NewsFeed
-            posts={posts}
+            posts={filteredPosts}
             onReactPost={handleReactPost}
             onAddComment={handleAddComment}
             onReactComment={handleReactComment}
