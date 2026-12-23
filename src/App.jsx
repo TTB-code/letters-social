@@ -52,10 +52,31 @@ function App() {
   const [showFeed, setShowFeed] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [selectedTopic, setSelectedTopic] = useState("Tất cả");
+  const [likedOnly, setLikedOnly] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
 
-  const filteredPosts = posts.filter(
-    (post) => selectedTopic === "Tất cả" || post.topic === selectedTopic
-  );
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+
+  const filteredPosts = posts.filter((post) => {
+    const matchesTopic =
+      selectedTopic === "Tất cả" || post.topic === selectedTopic;
+    const matchesLiked = !likedOnly || post.userReaction === "like";
+    const matchesSearch =
+      !normalizedQuery ||
+      post.content.toLowerCase().includes(normalizedQuery) ||
+      post.author.toLowerCase().includes(normalizedQuery);
+
+    return matchesTopic && matchesLiked && matchesSearch;
+  });
+
+  const hasActiveFilter =
+    selectedTopic !== "Tất cả" || likedOnly || normalizedQuery !== "";
+
+  function handleClearFilters() {
+    setSelectedTopic("Tất cả");
+    setLikedOnly(false);
+    setSearchQuery("");
+  }
 
   function handleAddPost(newPostData) {
     const newPost = {
@@ -130,30 +151,79 @@ function App() {
       <Header />
       <main className="page">
         <div className="toolbar-actions">
-          <button type="button" onClick={() => setShowForm((v) => !v)}>
+          <button
+            type="button"
+            className="primary-btn"
+            onClick={() => setShowForm((v) => !v)}
+          >
             {showForm ? "Đóng biểu mẫu" : "Tạo bài viết"}
           </button>
-          <button type="button" onClick={() => setShowFeed((prev) => !prev)}>
+          <button
+            type="button"
+            className="secondary-btn"
+            onClick={() => setShowFeed((prev) => !prev)}
+          >
             {showFeed ? "Ẩn bảng tin" : "Hiện bảng tin"}
           </button>
         </div>
 
         {showForm && <CreatePostForm onAddPost={handleAddPost} />}
 
-        <div className="filter-bar">
-          <label htmlFor="topic-filter">Chủ đề:</label>
-          <select
-            id="topic-filter"
-            value={selectedTopic}
-            onChange={(e) => setSelectedTopic(e.target.value)}
-          >
-            {TOPICS.map((topic) => (
-              <option key={topic} value={topic}>
-                {topic}
-              </option>
-            ))}
-          </select>
-        </div>
+        <section className="filter-panel" aria-label="Bộ lọc và tìm kiếm">
+          <div className="filter-controls">
+            <div className="search-field">
+              <label htmlFor="search-input" className="sr-only">
+                Tìm kiếm bài viết
+              </label>
+              <input
+                id="search-input"
+                type="search"
+                placeholder="Tìm theo nội dung hoặc tác giả..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+            </div>
+
+            <div className="topic-select-wrap">
+              <label htmlFor="topic-filter">Chủ đề:</label>
+              <select
+                id="topic-filter"
+                value={selectedTopic}
+                onChange={(e) => setSelectedTopic(e.target.value)}
+              >
+                {TOPICS.map((topic) => (
+                  <option key={topic} value={topic}>
+                    {topic}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <label className="liked-filter">
+              <input
+                type="checkbox"
+                checked={likedOnly}
+                onChange={(e) => setLikedOnly(e.target.checked)}
+              />
+              <span>Chỉ xem bài đã thích</span>
+            </label>
+          </div>
+
+          <div className="filter-summary">
+            <span className="filter-count">
+              Đang hiển thị {filteredPosts.length}/{posts.length} bài viết
+            </span>
+            {hasActiveFilter && (
+              <button
+                type="button"
+                className="clear-filter-btn"
+                onClick={handleClearFilters}
+              >
+                Xóa bộ lọc
+              </button>
+            )}
+          </div>
+        </section>
 
         {showFeed && (
           <NewsFeed
