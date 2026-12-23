@@ -58,7 +58,8 @@ export const initialPosts = [
     author: "Võ Gia Huy",
     topic: "Chia sẻ học tập",
     time: "13:45",
-    content: "Cùng xây dựng Letters Social Mini!",
+    content:
+      "Cùng xây dựng Letters Social Mini từng bước qua các buổi học! Khi hiểu rõ cách truyền props, cập nhật state bất biến và render có điều kiện trong React, việc mở rộng thêm bình luận, tìm kiếm hay chỉnh sửa bài viết trở nên rất nhẹ nhàng và thú vị.",
     likes: 3,
     dislikes: 0,
     userReaction: null,

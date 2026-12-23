@@ -1,7 +1,15 @@
 import { useEffect } from "react";
 import PostCard from "./PostCard";
 
-function NewsFeed({ posts, onReactPost, onAddComment, onReactComment }) {
+function NewsFeed({
+  posts,
+  onReactPost,
+  onEditPost,
+  onDeletePost,
+  onAddComment,
+  onDeleteComment,
+  onReactComment,
+}) {
   useEffect(() => {
     console.log("NewsFeed: effect setup");
     return () => console.log("NewsFeed: effect cleanup");
@@ -23,7 +31,10 @@ function NewsFeed({ posts, onReactPost, onAddComment, onReactComment }) {
           key={post.id}
           post={post}
           onReactPost={onReactPost}
+          onEditPost={onEditPost}
+          onDeletePost={onDeletePost}
           onAddComment={onAddComment}
+          onDeleteComment={onDeleteComment}
           onReactComment={onReactComment}
         />
       ))}

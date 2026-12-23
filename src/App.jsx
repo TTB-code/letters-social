@@ -93,6 +93,27 @@ function App() {
 
     // Thêm bài viết mới lên đầu danh sách theo nguyên tắc bất biến
     setPosts((prev) => [newPost, ...prev]);
+    setShowForm(false);
+  }
+
+  function handleEditPost(postId, nextContent, nextTopic) {
+    setPosts((prev) =>
+      prev.map((post) =>
+        post.id === postId
+          ? { ...post, content: nextContent, topic: nextTopic }
+          : post
+      )
+    );
+  }
+
+  function handleDeletePost(postId) {
+    setPosts((prev) => prev.filter((post) => post.id !== postId));
+  }
+
+  function handleResetSampleData() {
+    localStorage.removeItem(STORAGE_KEY);
+    setPosts(initialPosts);
+    handleClearFilters();
   }
 
   function handleReactPost(postId, type) {
@@ -118,6 +139,21 @@ function App() {
       prev.map((post) =>
         post.id === postId
           ? { ...post, comments: [...post.comments, newComment] }
+          : post
+      )
+    );
+  }
+
+  function handleDeleteComment(postId, commentId) {
+    setPosts((prev) =>
+      prev.map((post) =>
+        post.id === postId
+          ? {
+              ...post,
+              comments: post.comments.filter(
+                (comment) => comment.id !== commentId
+              ),
+            }
           : post
       )
     );
@@ -164,6 +200,13 @@ function App() {
             onClick={() => setShowFeed((prev) => !prev)}
           >
             {showFeed ? "Ẩn bảng tin" : "Hiện bảng tin"}
+          </button>
+          <button
+            type="button"
+            className="secondary-btn reset-btn"
+            onClick={handleResetSampleData}
+          >
+            Khôi phục dữ liệu mẫu
           </button>
         </div>
 
@@ -229,7 +272,10 @@ function App() {
           <NewsFeed
             posts={filteredPosts}
             onReactPost={handleReactPost}
+            onEditPost={handleEditPost}
+            onDeletePost={handleDeletePost}
             onAddComment={handleAddComment}
+            onDeleteComment={handleDeleteComment}
             onReactComment={handleReactComment}
           />
         )}

@@ -2,8 +2,15 @@ import { useState } from "react";
 import UseAnimations from "react-useanimations";
 import thumbUp from "react-useanimations/lib/thumbUp";
 import thumbsDown from "react-useanimations/lib/thumbsDown";
+import trash2 from "react-useanimations/lib/trash2";
 
-function CommentSection({ postId, comments, onAddComment, onReactComment }) {
+function CommentSection({
+  postId,
+  comments,
+  onAddComment,
+  onDeleteComment,
+  onReactComment,
+}) {
   const [author, setAuthor] = useState("");
   const [content, setContent] = useState("");
   const [error, setError] = useState("");
@@ -31,14 +38,27 @@ function CommentSection({ postId, comments, onAddComment, onReactComment }) {
   return (
     <div className="comment-section">
       {comments.length === 0 ? (
-        <p className="comment-empty">Chưa có bình luận nào. Hãy là người đầu tiên!</p>
+        <p className="comment-empty">
+          Chưa có bình luận nào. Hãy là người đầu tiên!
+        </p>
       ) : (
         <ul className="comment-list">
           {comments.map((comment) => (
             <li key={comment.id} className="comment-item">
               <div className="comment-header">
-                <strong>{comment.author}</strong>
-                <span>{comment.time}</span>
+                <div>
+                  <strong>{comment.author}</strong>
+                  <span className="comment-time"> · {comment.time}</span>
+                </div>
+                <button
+                  type="button"
+                  className="icon-action-btn danger"
+                  aria-label="Xóa bình luận"
+                  title="Xóa bình luận"
+                  onClick={() => onDeleteComment(postId, comment.id)}
+                >
+                  <UseAnimations animation={trash2} size={16} />
+                </button>
               </div>
               <p className="comment-content">{comment.content}</p>
               <div className="comment-actions">
