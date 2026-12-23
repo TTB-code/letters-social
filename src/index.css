@@ -135,12 +135,12 @@ button:hover { background: #1d4ed8; }
 }
 
 .reaction-btn:hover {
-  background: #e2e8f0;
+  background: #aab7c9;
 }
 
 .reaction-btn.active-like {
-  background: #dbeafe;
-  color: #1d4ed8;
+  background: #2563eb;
+  color: #eeeef0;
 }
 
 .reaction-btn.active-dislike {
