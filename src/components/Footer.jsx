@@ -18,20 +18,16 @@ function Footer() {
   }
 
   return (
-    <footer className="footer">
+    <footer className="footer-card">
       <div className="footer-inner">
-        <div className="footer-brand">
-          <strong>Letters Social</strong>
-          <span>© 2026 · Môn Ứng dụng Web</span>
-        </div>
-
+        <span className="footer-copy">© 2026 Letters Social · Lớp Ứng dụng Web</span>
         <form onSubmit={handleFeedbackSubmit} className="footer-form">
           <input
             ref={feedbackRef}
             type="text"
-            placeholder="Gửi góp ý nhanh cho lớp học..."
+            placeholder="Góp ý nhanh cho lớp học..."
           />
-          <button type="submit" className="btn-ink">
+          <button type="submit" className="btn-violet">
             Gửi góp ý
           </button>
         </form>

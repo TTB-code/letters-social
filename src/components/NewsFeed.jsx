@@ -20,18 +20,14 @@ function NewsFeed({
       <div className="empty-feed">
         <p className="empty-feed-title">Chưa có bài viết nào phù hợp.</p>
         <p className="empty-feed-sub">
-          Hãy thử đổi bộ lọc hoặc viết một bài mới cho bảng tin hôm nay.
+          Hãy thử đổi bộ lọc hoặc bấm nút + để tạo bài viết mới.
         </p>
       </div>
     );
   }
 
   return (
-    <section className="feed news-feed">
-      <div className="feed-head-bar">
-        <h2>Bảng tin ({posts.length})</h2>
-        <span className="feed-head-rule" aria-hidden="true" />
-      </div>
+    <section className="posts-grid" aria-label="Danh sách bài viết">
       {posts.map((post) => (
         <PostCard
           key={post.id}
