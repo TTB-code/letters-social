@@ -5,12 +5,12 @@ const MAX_CONTENT_LENGTH = 250;
 // Hàm khử trùng và chuẩn hóa chuỗi đầu vào
 function sanitizeText(rawText) {
   return rawText
-    .replace(/<[^>]*>/g, "")     // Loại bỏ thẻ HTML thô (vd: <script>, <b>)
-    .replace(/[ \t]+/g, " ")    // Gộp nhiều dấu cách liên tiếp thành 1 dấu cách
-    .trim();                     // Xóa khoảng trắng dư ở đầu và cuối
+    .replace(/<[^>]*>/g, "")
+    .replace(/[ \t]+/g, " ")
+    .trim();
 }
 
-function CreatePostForm({ onAddPost }) {
+function CreatePostForm({ onAddPost, sending = false }) {
   const [author, setAuthor] = useState("");
   const [topic, setTopic] = useState("React");
   const [content, setContent] = useState("");
@@ -36,76 +36,84 @@ function CreatePostForm({ onAddPost }) {
     return nextErrors;
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
+    if (sending) return;
 
-    // Bước 1: Khử trùng dữ liệu trước khi kiểm tra
     const cleanAuthor = sanitizeText(author);
     const cleanContent = sanitizeText(content);
 
-    // Bước 2: Xác thực dữ liệu sạch
     const validationErrors = validateForm(cleanAuthor, cleanContent);
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       return;
     }
 
-    // Bước 3: Truyền dữ liệu hợp lệ lên component cha (App)
-    onAddPost({
+    // Chờ kết quả POST từ App: chỉ reset form khi gửi thành công
+    const ok = await onAddPost({
       author: cleanAuthor,
       topic,
       content: cleanContent,
     });
 
-    // Bước 4: Đặt lại form về trạng thái ban đầu
-    setAuthor("");
-    setTopic("React");
-    setContent("");
-    setErrors({});
+    if (ok !== false) {
+      setAuthor("");
+      setTopic("React");
+      setContent("");
+      setErrors({});
+    }
   }
 
   return (
-    <section className="post-form-card">
-      <h2>Tạo bài viết mới</h2>
+    <section className="post-form-card" aria-label="Biểu mẫu soạn bài viết">
+      <div className="form-card-head">
+        <h2>Soạn thư mới</h2>
+        <span className="mono-tag">POST /posts</span>
+      </div>
       <form onSubmit={handleSubmit} className="post-form" noValidate>
-        <div className="form-group">
-          <label htmlFor="author">Tên tác giả</label>
-          <input
-            id="author"
-            type="text"
-            placeholder="Nhập họ tên của bạn..."
-            value={author}
-            onChange={(e) => {
-              setAuthor(e.target.value);
-              if (errors.author) setErrors((prev) => ({ ...prev, author: "" }));
-            }}
-          />
-          {errors.author && <small className="error-text">{errors.author}</small>}
-        </div>
+        <div className="form-row-split">
+          <div className="form-group">
+            <label htmlFor="author">Người gửi</label>
+            <input
+              id="author"
+              type="text"
+              placeholder="Họ và tên của bạn..."
+              value={author}
+              disabled={sending}
+              onChange={(e) => {
+                setAuthor(e.target.value);
+                if (errors.author) setErrors((prev) => ({ ...prev, author: "" }));
+              }}
+            />
+            {errors.author && <small className="error-text">{errors.author}</small>}
+          </div>
 
-        <div className="form-group">
-          <label htmlFor="topic">Chủ đề</label>
-          <select
-            id="topic"
-            value={topic}
-            onChange={(e) => setTopic(e.target.value)}
-          >
-            <option value="React">React</option>
-            <option value="JavaScript">JavaScript</option>
-            <option value="UI/UX">UI/UX</option>
-            <option value="Chia sẻ học tập">Chia sẻ học tập</option>
-          </select>
+          <div className="form-group">
+            <label htmlFor="topic">Chuyên mục</label>
+            <select
+              id="topic"
+              value={topic}
+              disabled={sending}
+              onChange={(e) => setTopic(e.target.value)}
+            >
+              <option value="React">React</option>
+              <option value="JavaScript">JavaScript</option>
+              <option value="UI/UX">UI/UX</option>
+              <option value="Chia sẻ học tập">Chia sẻ học tập</option>
+            </select>
+          </div>
         </div>
 
         <div className="form-group">
           <label htmlFor="content">
-            Nội dung bài viết ({content.length}/{MAX_CONTENT_LENGTH})
+            Nội dung ({content.length}/{MAX_CONTENT_LENGTH})
           </label>
           <textarea
             id="content"
             rows="3"
-            placeholder="Bạn đang nghĩ gì về buổi học hôm nay?"
+            placeholder="Viết chia sẻ hôm nay của bạn..."
             value={content}
+            disabled={sending}
             onChange={(e) => {
               setContent(e.target.value);
               if (errors.content) setErrors((prev) => ({ ...prev, content: "" }));
@@ -114,7 +122,11 @@ function CreatePostForm({ onAddPost }) {
           {errors.content && <small className="error-text">{errors.content}</small>}
         </div>
 
-        <button type="submit">Đăng bài</button>
+        <div className="form-actions-row">
+          <button type="submit" className="btn-ink" disabled={sending}>
+            {sending ? "Đang gửi bài viết..." : "Gửi bài viết"}
+          </button>
+        </div>
       </form>
     </section>
   );

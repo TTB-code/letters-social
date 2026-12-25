@@ -17,15 +17,21 @@ function NewsFeed({
 
   if (posts.length === 0) {
     return (
-      <p className="empty-feed">
-        Chưa có bài viết nào. Hãy đăng bài đầu tiên!
-      </p>
+      <div className="empty-feed">
+        <p className="empty-feed-title">Chưa có bài viết nào phù hợp.</p>
+        <p className="empty-feed-sub">
+          Hãy thử đổi bộ lọc hoặc viết một bài mới cho bảng tin hôm nay.
+        </p>
+      </div>
     );
   }
 
   return (
     <section className="feed news-feed">
-      <h2>Bảng tin ({posts.length} bài viết)</h2>
+      <div className="feed-head-bar">
+        <h2>Bảng tin ({posts.length})</h2>
+        <span className="feed-head-rule" aria-hidden="true" />
+      </div>
       {posts.map((post) => (
         <PostCard
           key={post.id}

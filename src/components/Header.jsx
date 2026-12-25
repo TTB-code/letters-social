@@ -1,50 +1,65 @@
-function Header({ searchQuery, onSearchChange, postCount, onResetSampleData }) {
+function Header({
+  searchQuery,
+  onSearchChange,
+  onReloadFromApi,
+  reloading,
+  onResetSampleData,
+}) {
+  const todayLabel = new Date().toLocaleDateString("vi-VN", {
+    weekday: "long",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  });
+
   return (
-    <header className="fb-navbar">
-      <div className="fb-navbar-inner">
-        <div className="fb-brand">
-          <div className="fb-logo" aria-hidden="true">
-            L
-          </div>
-          <div className="fb-brand-text">
-            <h1>Letters Social</h1>
-            <span>Bảng tin lớp Ứng dụng Web · {postCount} bài</span>
-          </div>
+    <header className="masthead">
+      <div className="masthead-top-rule">
+        <div className="masthead-inner masthead-meta">
+          <span>SỐ 04 · ỨNG DỤNG WEB</span>
+          <span>{todayLabel.toUpperCase()}</span>
+        </div>
+      </div>
+
+      <div className="masthead-inner masthead-main">
+        <div className="masthead-brand">
+          <h1 className="masthead-title">Letters Social</h1>
+          <p className="masthead-subtitle">
+            Nhật báo chia sẻ kiến thức & ghi chú học tập
+          </p>
         </div>
 
-        <div className="fb-search-wrap">
-          <svg
-            className="fb-search-icon"
-            viewBox="0 0 20 20"
-            fill="currentColor"
-            aria-hidden="true"
-          >
-            <path
-              fillRule="evenodd"
-              d="M9 3.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM2 9a7 7 0 1112.452 4.391l3.328 3.329a.75.75 0 11-1.06 1.06l-3.329-3.328A7 7 0 012 9z"
-              clipRule="evenodd"
+        <div className="masthead-tools">
+          <div className="masthead-search">
+            <label htmlFor="search-input" className="sr-only">
+              Tìm kiếm bài viết
+            </label>
+            <input
+              id="search-input"
+              type="search"
+              placeholder="Tìm bài viết hoặc tác giả..."
+              value={searchQuery}
+              onChange={(e) => onSearchChange(e.target.value)}
             />
-          </svg>
-          <label htmlFor="search-input" className="sr-only">
-            Tìm kiếm bài viết
-          </label>
-          <input
-            id="search-input"
-            type="search"
-            placeholder="Tìm bài viết, tác giả..."
-            value={searchQuery}
-            onChange={(e) => onSearchChange(e.target.value)}
-          />
-        </div>
+          </div>
 
-        <button
-          type="button"
-          className="fb-nav-reset-btn"
-          onClick={onResetSampleData}
-          title="Khôi phục dữ liệu mẫu"
-        >
-          Khôi phục mẫu
-        </button>
+          <button
+            type="button"
+            className="btn-outline"
+            onClick={onReloadFromApi}
+            disabled={reloading}
+          >
+            {reloading ? "Đang tải..." : "Tải lại từ API"}
+          </button>
+
+          <button
+            type="button"
+            className="btn-outline"
+            onClick={onResetSampleData}
+          >
+            Khôi phục mẫu
+          </button>
+        </div>
       </div>
     </header>
   );

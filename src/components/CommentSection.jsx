@@ -39,59 +39,53 @@ function CommentSection({
     <div className="comment-section">
       {comments.length === 0 ? (
         <p className="comment-empty">
-          Chưa có bình luận nào. Hãy viết bình luận đầu tiên!
+          Chưa có phản hồi nào. Hãy để lại dòng ghi chú đầu tiên.
         </p>
       ) : (
         <ul className="comment-list">
           {comments.map((comment) => (
             <li key={comment.id} className="comment-item">
-              <div className="comment-avatar" aria-hidden="true">
-                {comment.author.trim().charAt(0).toUpperCase()}
-              </div>
-              <div className="comment-body-wrap">
-                <div className="comment-bubble">
-                  <div className="comment-bubble-top">
-                    <strong>{comment.author}</strong>
-                    <button
-                      type="button"
-                      className="icon-action-btn danger small"
-                      aria-label="Xóa bình luận"
-                      title="Xóa bình luận"
-                      onClick={() => onDeleteComment(postId, comment.id)}
-                    >
-                      <UseAnimations animation={trash2} size={14} />
-                    </button>
-                  </div>
-                  <p className="comment-content">{comment.content}</p>
-                </div>
-
-                <div className="comment-meta-actions">
-                  <button
-                    type="button"
-                    className={`comment-react-link ${comment.userReaction === "like" ? "active-like" : ""}`}
-                    onClick={() => onReactComment(postId, comment.id, "like")}
-                  >
-                    <UseAnimations
-                      animation={thumbUp}
-                      size={15}
-                      active={comment.userReaction === "like"}
-                    />
-                    <span>Thích ({comment.likes})</span>
-                  </button>
-                  <button
-                    type="button"
-                    className={`comment-react-link ${comment.userReaction === "dislike" ? "active-dislike" : ""}`}
-                    onClick={() => onReactComment(postId, comment.id, "dislike")}
-                  >
-                    <UseAnimations
-                      animation={thumbsDown}
-                      size={15}
-                      active={comment.userReaction === "dislike"}
-                    />
-                    <span>Không thích ({comment.dislikes})</span>
-                  </button>
+              <div className="comment-header">
+                <div className="comment-author-line">
+                  <strong>{comment.author}</strong>
                   <span className="comment-time">{comment.time}</span>
                 </div>
+                <button
+                  type="button"
+                  className="icon-action-btn danger small"
+                  aria-label="Xóa bình luận"
+                  title="Xóa bình luận"
+                  onClick={() => onDeleteComment(postId, comment.id)}
+                >
+                  <UseAnimations animation={trash2} size={14} />
+                </button>
+              </div>
+              <p className="comment-content">{comment.content}</p>
+              <div className="comment-actions">
+                <button
+                  type="button"
+                  className={`comment-react-btn ${comment.userReaction === "like" ? "active-like" : ""}`}
+                  onClick={() => onReactComment(postId, comment.id, "like")}
+                >
+                  <UseAnimations
+                    animation={thumbUp}
+                    size={15}
+                    active={comment.userReaction === "like"}
+                  />
+                  <span>{comment.likes}</span>
+                </button>
+                <button
+                  type="button"
+                  className={`comment-react-btn ${comment.userReaction === "dislike" ? "active-dislike" : ""}`}
+                  onClick={() => onReactComment(postId, comment.id, "dislike")}
+                >
+                  <UseAnimations
+                    animation={thumbsDown}
+                    size={15}
+                    active={comment.userReaction === "dislike"}
+                  />
+                  <span>{comment.dislikes}</span>
+                </button>
               </div>
             </li>
           ))}
@@ -101,7 +95,7 @@ function CommentSection({
       <form onSubmit={handleSubmit} className="comment-form">
         <input
           type="text"
-          placeholder="Tên của bạn..."
+          placeholder="Tên..."
           value={author}
           onChange={(e) => {
             setAuthor(e.target.value);
@@ -110,14 +104,16 @@ function CommentSection({
         />
         <input
           type="text"
-          placeholder="Viết bình luận công khai..."
+          placeholder="Viết phản hồi..."
           value={content}
           onChange={(e) => {
             setContent(e.target.value);
             if (error) setError("");
           }}
         />
-        <button type="submit">Gửi</button>
+        <button type="submit" className="btn-ink">
+          Gửi
+        </button>
       </form>
       {error && <small className="error-text">{error}</small>}
     </div>

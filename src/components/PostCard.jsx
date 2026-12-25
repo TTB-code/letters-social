@@ -9,21 +9,6 @@ import CommentSection from "./CommentSection";
 
 const PREVIEW_LENGTH = 120;
 const TOPICS = ["React", "JavaScript", "UI/UX", "Chia sẻ học tập"];
-const AVATAR_COLORS = ["#1877F2", "#42B72A", "#F59E0B", "#EC4899", "#8B5CF6"];
-
-function getInitials(name) {
-  const parts = name.trim().split(/\s+/);
-  if (parts.length === 1) return parts[0].charAt(0).toUpperCase();
-  return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
-}
-
-function getAvatarColor(name) {
-  let sum = 0;
-  for (let i = 0; i < name.length; i += 1) {
-    sum += name.charCodeAt(i);
-  }
-  return AVATAR_COLORS[sum % AVATAR_COLORS.length];
-}
 
 function PostCard({
   post,
@@ -42,6 +27,7 @@ function PostCard({
   const [editError, setEditError] = useState("");
 
   const isLongPost = post.content.length > PREVIEW_LENGTH;
+  const isApiPost = String(post.id).startsWith("api-");
 
   function handleStartEdit() {
     setEditContent(post.content);
@@ -63,23 +49,17 @@ function PostCard({
   }
 
   return (
-    <article className="post-card">
+    <article className={`post-card ${isApiPost ? "is-api" : "is-local"}`}>
       <div className="post-header">
-        <div className="post-author-row">
-          <div
-            className="avatar-circle"
-            style={{ backgroundColor: getAvatarColor(post.author) }}
-            aria-hidden="true"
-          >
-            {getInitials(post.author)}
+        <div className="post-meta-block">
+          <div className="post-meta-top">
+            <span className={`source-stamp ${isApiPost ? "api" : "local"}`}>
+              {isApiPost ? "API" : "CỤC BỘ"}
+            </span>
+            {post.topic && <span className="topic-tag">{post.topic}</span>}
+            <span className="post-time">{post.time}</span>
           </div>
-          <div className="post-author-info">
-            <div className="post-author-line">
-              <strong>{post.author}</strong>
-              {post.topic && <span className="topic-badge">{post.topic}</span>}
-            </div>
-            <span className="post-time">{post.time} · Công khai</span>
-          </div>
+          <h3 className="post-author-name">{post.author}</h3>
         </div>
 
         <div className="post-manage-actions">
@@ -90,7 +70,7 @@ function PostCard({
             title="Sửa bài viết"
             onClick={handleStartEdit}
           >
-            <UseAnimations animation={editIcon} size={18} />
+            <UseAnimations animation={editIcon} size={17} />
           </button>
           <button
             type="button"
@@ -99,7 +79,7 @@ function PostCard({
             title="Xóa bài viết"
             onClick={() => onDeletePost(post.id)}
           >
-            <UseAnimations animation={trash2} size={18} />
+            <UseAnimations animation={trash2} size={17} />
           </button>
         </div>
       </div>
@@ -109,7 +89,7 @@ function PostCard({
           <select
             value={editTopic}
             onChange={(e) => setEditTopic(e.target.value)}
-            aria-label="Chọn chủ đề"
+            aria-label="Chọn chuyên mục"
           >
             {TOPICS.map((topic) => (
               <option key={topic} value={topic}>
@@ -127,12 +107,12 @@ function PostCard({
           />
           {editError && <small className="error-text">{editError}</small>}
           <div className="edit-post-actions">
-            <button type="submit" className="primary-btn">
+            <button type="submit" className="btn-ink">
               Lưu thay đổi
             </button>
             <button
               type="button"
-              className="secondary-btn"
+              className="btn-outline"
               onClick={() => setIsEditing(false)}
             >
               Hủy
@@ -153,64 +133,48 @@ function PostCard({
               className="expand-btn"
               onClick={() => setExpanded((v) => !v)}
             >
-              {expanded ? "Thu gọn" : "Xem thêm"}
+              {expanded ? "Thu gọn ↑" : "Xem thêm →"}
             </button>
           )}
         </>
       )}
 
-      <div className="post-stats-row">
-        <span className="post-stats-reactions">
-          <span className="stat-pill like-stat">{post.likes} thích</span>
-          {post.dislikes > 0 && (
-            <span className="stat-pill dislike-stat">
-              {post.dislikes} không thích
-            </span>
-          )}
-        </span>
+      <div className="post-action-bar">
+        <div className="reaction-group">
+          <button
+            type="button"
+            className={`action-btn ${post.userReaction === "like" ? "active-like" : ""}`}
+            onClick={() => onReactPost(post.id, "like")}
+          >
+            <UseAnimations
+              animation={thumbUp}
+              size={18}
+              active={post.userReaction === "like"}
+            />
+            <span>Thích ({post.likes})</span>
+          </button>
+
+          <button
+            type="button"
+            className={`action-btn ${post.userReaction === "dislike" ? "active-dislike" : ""}`}
+            onClick={() => onReactPost(post.id, "dislike")}
+          >
+            <UseAnimations
+              animation={thumbsDown}
+              size={18}
+              active={post.userReaction === "dislike"}
+            />
+            <span>Không thích ({post.dislikes})</span>
+          </button>
+        </div>
+
         <button
           type="button"
-          className="stats-comment-link"
+          className={`action-btn ${showComments ? "active-comment" : ""}`}
           onClick={() => setShowComments((prev) => !prev)}
         >
-          {post.comments.length} bình luận
-        </button>
-      </div>
-
-      <div className="fb-action-bar">
-        <button
-          type="button"
-          className={`fb-action-btn ${post.userReaction === "like" ? "active-like" : ""}`}
-          onClick={() => onReactPost(post.id, "like")}
-        >
-          <UseAnimations
-            animation={thumbUp}
-            size={20}
-            active={post.userReaction === "like"}
-          />
-          <span>Thích</span>
-        </button>
-
-        <button
-          type="button"
-          className={`fb-action-btn ${post.userReaction === "dislike" ? "active-dislike" : ""}`}
-          onClick={() => onReactPost(post.id, "dislike")}
-        >
-          <UseAnimations
-            animation={thumbsDown}
-            size={20}
-            active={post.userReaction === "dislike"}
-          />
-          <span>Không thích</span>
-        </button>
-
-        <button
-          type="button"
-          className={`fb-action-btn ${showComments ? "active-comment" : ""}`}
-          onClick={() => setShowComments((prev) => !prev)}
-        >
-          <UseAnimations animation={messageCircle} size={20} />
-          <span>Bình luận</span>
+          <UseAnimations animation={messageCircle} size={18} />
+          <span>Bình luận ({post.comments.length})</span>
         </button>
       </div>
 

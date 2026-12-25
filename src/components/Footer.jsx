@@ -20,17 +20,23 @@ function Footer() {
   return (
     <footer className="footer">
       <div className="footer-inner">
-        <p className="footer-copy">© 2026 Letters Social Mini · Lớp Ứng dụng Web</p>
+        <div className="footer-brand">
+          <strong>Letters Social</strong>
+          <span>© 2026 · Môn Ứng dụng Web</span>
+        </div>
+
         <form onSubmit={handleFeedbackSubmit} className="footer-form">
           <input
             ref={feedbackRef}
             type="text"
-            placeholder="Góp ý nhanh cho lớp học..."
+            placeholder="Gửi góp ý nhanh cho lớp học..."
           />
-          <button type="submit">Gửi góp ý</button>
+          <button type="submit" className="btn-ink">
+            Gửi góp ý
+          </button>
         </form>
-        {notice && <p className="footer-notice">{notice}</p>}
       </div>
+      {notice && <p className="footer-notice">{notice}</p>}
     </footer>
   );
 }
