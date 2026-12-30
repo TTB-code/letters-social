@@ -10,7 +10,12 @@ function sanitizeText(rawText) {
     .trim();
 }
 
-function CreatePostForm({ onAddPost, sending = false }) {
+function CreatePostForm({
+  onAddPost,
+  sending = false,
+  attachedLocation = null,
+  onClearLocation,
+}) {
   const [author, setAuthor] = useState("");
   const [topic, setTopic] = useState("React");
   const [content, setContent] = useState("");
@@ -123,6 +128,36 @@ function CreatePostForm({ onAddPost, sending = false }) {
         </div>
 
         <div className="form-actions-row">
+          {attachedLocation && (
+            <div className="attached-location-pill">
+              <svg
+                viewBox="0 0 20 20"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path
+                  fillRule="evenodd"
+                  d="M9.69 18.933l.003.001C9.89 19.02 10 19 10 19s.11.02.308-.066l.002-.001.006-.003.018-.008a5.741 5.741 0 00.281-.14c.186-.096.446-.24.757-.433.62-.384 1.445-.966 2.274-1.765C15.302 14.988 17 12.493 17 9A7 7 0 103 9c0 3.492 1.698 5.988 3.355 7.584a13.731 13.731 0 002.273 1.765 11.842 11.842 0 00.976.544l.062.029.018.008.006.003zM10 11.25a2.25 2.25 0 100-4.5 2.25 2.25 0 000 4.5z"
+                  clipRule="evenodd"
+                />
+              </svg>
+              <span>
+                Vị trí: {attachedLocation.lat.toFixed(4)},{" "}
+                {attachedLocation.lng.toFixed(4)}
+              </span>
+              {onClearLocation && (
+                <button
+                  type="button"
+                  className="attached-location-remove"
+                  onClick={onClearLocation}
+                  aria-label="Gỡ vị trí đính kèm"
+                  title="Gỡ vị trí"
+                >
+                  ×
+                </button>
+              )}
+            </div>
+          )}
           <button type="submit" className="btn-ink" disabled={sending}>
             {sending ? "Đang gửi bài viết..." : "Gửi bài viết"}
           </button>

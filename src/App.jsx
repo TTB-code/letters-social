@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import Header from "./components/Header";
 import CreatePostForm from "./components/CreatePostForm";
 import NewsFeed from "./components/NewsFeed";
+import MapView from "./components/MapView";
 import Footer from "./components/Footer";
 import { initialPosts } from "./data/posts";
 import { getPosts, sendPost } from "./services/postService";
@@ -97,6 +98,11 @@ function App() {
   const [sourceTab, setSourceTab] = useState("all"); // "all" | "local" | "api"
   const [searchQuery, setSearchQuery] = useState("");
   const [memberSearch, setMemberSearch] = useState("");
+
+  // State Mapbox (Buổi 9)
+  const [showMap, setShowMap] = useState(false);
+  const [selectedLocation, setSelectedLocation] = useState(null);
+  const [attachedLocation, setAttachedLocation] = useState(null);
 
   // State REST API (Buổi 8)
   const [loading, setLoading] = useState(true);
@@ -225,11 +231,13 @@ function App() {
         dislikes: 0,
         userReaction: null,
         comments: [],
+        location: attachedLocation || null,
         source: "local",
       };
 
       setPosts((prev) => [localPost, ...prev]);
       setShowForm(false);
+      setAttachedLocation(null);
       setShowFeed(true);
       handleClearFilters();
       setApiNotice("Đã gửi bài viết thành công (mô phỏng POST JSONPlaceholder).");
@@ -422,6 +430,21 @@ function App() {
 
             <button
               type="button"
+              className={`side-nav-item ${showMap ? "active" : ""}`}
+              onClick={() => setShowMap((v) => !v)}
+            >
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6">
+                <path
+                  d="M10 17s5.5-4.7 5.5-8.5a5.5 5.5 0 10-11 0C4.5 12.3 10 17 10 17z"
+                  strokeLinejoin="round"
+                />
+                <circle cx="10" cy="8.5" r="2" />
+              </svg>
+              <span>{showMap ? "Ẩn bản đồ" : "Hiện bản đồ"}</span>
+            </button>
+
+            <button
+              type="button"
               className="side-nav-item"
               onClick={() => setShowForm((v) => !v)}
             >
@@ -545,6 +568,42 @@ function App() {
             </p>
           )}
 
+          {/* Mapbox Panel (Buổi 9) */}
+          {showMap && (
+            <section className="map-panel" aria-label="Bản đồ cộng đồng">
+              <div className="map-panel-head">
+                <h2 className="section-title">Bản đồ cộng đồng Letters Social</h2>
+                <span className="mono-tag">Mapbox GL</span>
+              </div>
+              <MapView onLocationChange={setSelectedLocation} />
+              <div className="map-panel-footer">
+                {selectedLocation ? (
+                  <p className="map-coords">
+                    Đã chọn: <strong>{selectedLocation.lat.toFixed(5)}</strong>,{" "}
+                    <strong>{selectedLocation.lng.toFixed(5)}</strong>
+                  </p>
+                ) : (
+                  <p className="map-coords muted">
+                    Nhấn vào bản đồ hoặc tìm địa điểm để chọn vị trí.
+                  </p>
+                )}
+                {selectedLocation && (
+                  <button
+                    type="button"
+                    className="btn-violet"
+                    onClick={() => {
+                      setAttachedLocation(selectedLocation);
+                      setShowForm(true);
+                      setApiNotice("Đã đính kèm vị trí vào biểu mẫu đăng bài.");
+                    }}
+                  >
+                    Sử dụng vị trí này cho bài đăng
+                  </button>
+                )}
+              </div>
+            </section>
+          )}
+
           {/* Create Post Form */}
           {showForm && (
             <div className="composer-wrap">
@@ -558,7 +617,12 @@ function App() {
                   {sendError}. Nội dung biểu mẫu vẫn được giữ nguyên để bạn thử lại.
                 </p>
               )}
-              <CreatePostForm onAddPost={handleAddPost} sending={sending} />
+              <CreatePostForm
+                onAddPost={handleAddPost}
+                sending={sending}
+                attachedLocation={attachedLocation}
+                onClearLocation={() => setAttachedLocation(null)}
+              />
             </div>
           )}
 
